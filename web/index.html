@@ -14,18 +14,33 @@
             min-height: 100vh;
             margin: 0;
         }
-        
+
         .container {
-            max-width: 800px;
+            max-width: 1200px;
             margin: auto;
         }
-        
+
+        /* TOP SECTION */
+        .top-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        /* LEFT PANEL */
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
         h2 {
             color: #f1f5f9;
-            margin-bottom: 30px;
+            margin: 0;
             font-size: 28px;
         }
-        
+
+        /* STATUS */
         .status {
             display: inline-block;
             padding: 6px 12px;
@@ -33,45 +48,57 @@
             font-size: 12px;
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 15px;
         }
-        
-        .status-success {
-            background: #10b981;
-            color: white;
+
+        .status-success { background: #10b981; color: white; }
+        .status-info { background: #3b82f6; color: white; }
+        .status-error { background: #ef4444; color: white; }
+        .status-speaking { background: #8b5cf6; color: white; }
+        .status-listening { background: #ef4444; color: white; }
+
+        /* MODE BUTTONS */
+        .chat-modes {
+            display: flex;
+            gap: 10px;
         }
-        
-        .status-info {
+
+        .chat-modes button {
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 600;
+            background: #1e293b;
+            color: #94a3b8;
+            border: 2px solid #334155;
+            transition: all 0.2s;
+        }
+
+        .chat-modes button.active {
             background: #3b82f6;
             color: white;
+            border-color: #3b82f6;
         }
-        
-        .status-listening {
-            background: #ef4444;
-            color: white;
-            animation: pulse 1.5s ease-in-out infinite;
-        }
-        
-        .status-speaking {
-            background: #8b5cf6;
-            color: white;
-            animation: pulse 1.5s ease-in-out infinite;
-        }
-        
-        .status-error {
-            background: #ef4444;
-            color: white;
-        }
-        
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
-        }
-        
-        textarea {
+
+        /* AVATAR VIDEO */
+        #avatarVideo {
             width: 100%;
-            height: 100px;
+            height: 350px;
+            border-radius: 12px;
+            background: #0f172a;
+            border: 2px solid #334155;
+        }
+
+        /* INPUT ROW */
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 140px;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        textarea {
+            height: 80px;
             padding: 15px;
             font-size: 16px;
             background: #1e293b;
@@ -81,135 +108,90 @@
             resize: vertical;
             box-sizing: border-box;
         }
-        
+
         textarea:focus {
             outline: none;
             border-color: #3b82f6;
         }
-        
-        .button-group {
-            display: flex;
-            gap: 10px;
-            margin-top: 15px;
-        }
-        
-        button {
-            padding: 12px 24px;
-            font-size: 16px;
-            cursor: pointer;
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            transition: all 0.2s;
-        }
-        
+
         #sendBtn {
             background: #3b82f6;
             color: white;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
         }
-        
-        #sendBtn:hover {
-            background: #2563eb;
-            transform: translateY(-1px);
+
+        /* BOTTOM SECTION */
+        .bottom-layout {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 30px;
         }
-        
-        #voiceBtn {
-            background: #10b981;
-            color: white;
-        }
-        
-        #voiceBtn:hover {
-            background: #059669;
-            transform: translateY(-1px);
-        }
-        
-        button:active {
-            transform: translateY(0);
-        }
-        
-        .transcript {
-            margin-top: 20px;
-            padding: 12px;
-            font-size: 14px;
-            color: #94a3b8;
-            background: #1e293b;
-            border-radius: 6px;
-            border-left: 3px solid #3b82f6;
-            min-height: 20px;
-        }
-        
-        .response {
-            margin-top: 20px;
-            padding: 20px;
+
+        .response,
+        .transcript,
+        .avatar-info-box {
             background: #1e293b;
             border-radius: 8px;
-            white-space: pre-wrap;
-            line-height: 1.6;
             border: 1px solid #334155;
-            min-height: 50px;
+            padding: 15px;
+            font-size: 14px;
+            color: #94a3b8;
+            min-height: 80px;
         }
-        
+
         .response:empty::before {
             content: "Response will appear here...";
             color: #64748b;
             font-style: italic;
-        }
-        
-        #avatarVideo {
-            margin-top: 20px;
-            background: #0f172a;
-            border: 2px solid #334155;
-            display: block;
-        }
-        
-        #staticAvatarImg {
-            margin-top: 20px;
-            width: 320px;
-            height: 320px;
-            object-fit: cover;
-            border-radius: 12px;
-            border: 2px solid #334155;
-            background: #0f172a;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        
-        #staticAvatarImg.avatar-speaking {
-            animation: avatarPulse 1.5s ease-in-out infinite;
-            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
-        }
-        
-        @keyframes avatarPulse {
-            0%, 100% {
-                transform: scale(1);
-                box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
-            }
-            50% {
-                transform: scale(1.02);
-                box-shadow: 0 0 30px rgba(59, 130, 246, 0.8);
-            }
         }
     </style>
 </head>
 
 <body>
     <div class="container">
-        <h2>🤖 AI Avatar Assistant</h2>
-        <div class="status status-success" id="status">Ready</div>
-        <textarea id="query" placeholder="Type your question here for RAG (checks database first), or click 'Start Talking' for voice (RAG may be limited without transcription)..."></textarea>
-        <div class="button-group">
-            <button id="sendBtn">📤 Send</button>
-            <button id="voiceBtn">🎤 Start Talking</button>
+        <!-- TOP -->
+        <div class="top-layout">
+            <div class="left-panel">
+                <h2>🤖 AI Avatar Assistant</h2>
+                <div class="status status-success" id="status">Ready</div>
+                <div class="chat-modes" role="group">
+                    <button id="textModeBtn" class="active">Text Mode</button>
+                    <button id="voiceModeBtn" disabled>Voice Mode</button>
+                </div>
+            </div>
+            <video
+                id="avatarVideo"
+                autoplay
+                playsinline
+            ></video>
         </div>
-        <div class="transcript" id="transcript"></div>
-        <div class="response" id="response"></div>
-        <!-- Avatar Video -->
-        <video
-            id="avatarVideo"
-            autoplay
-            playsinline
-            muted
-            style="width:320px; height:320px; border-radius:12px; background:#0f172a; border:2px solid #334155; margin-top:20px;"
-        ></video>
+
+        <!-- INPUT -->
+        <div class="input-row">
+            <textarea id="query" placeholder="Type your question here..."></textarea>
+            <button id="sendBtn">📤 Send</button>
+        </div>
+
+        <!-- Voice mode controls (kept for main.js compatibility) -->
+        <section id="voiceModeControls" role="group" style="display: none; margin-top: 10px;">
+            <div id="voiceStatus">Waiting for you to speak...</div>
+        </section>
+
+        <!-- BOTTOM -->
+        <div class="bottom-layout">
+            <div class="response" id="response"></div>
+            <div class="transcript" id="transcript"></div>
+            <div class="avatar-info-box">
+                <strong>Avatar ID:</strong>
+                <code id="currentAvatarId">Katya_CasualLook_public</code><br />
+                <strong>Mode:</strong> <span id="currentMode">Text</span>
+            </div>
+        </div>
     </div>
 
     <script type="module" src="./main.js"></script>

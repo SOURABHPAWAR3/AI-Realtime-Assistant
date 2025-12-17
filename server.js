@@ -18,7 +18,82 @@ if (!OPENAI_API_KEY) {
     process.exit(1);
 }
 
+// Load HeyGen API key from environment variable
+const HEYGEN_API_KEY = process.env.HEYGEN_API_KEY;
+
 const server = http.createServer((req, res) => {
+    // Handle HeyGen token endpoint
+    if (req.url === "/api/heygen/token" && req.method === "GET") {
+        if (!HEYGEN_API_KEY) {
+            console.error("❌ HEYGEN_API_KEY not set in environment variables");
+            res.writeHead(500, { 
+                "Content-Type": "application/json",
+                "Access-Control-Allow-Origin": "*"
+            });
+            res.end(JSON.stringify({ error: "HEYGEN_API_KEY not set in environment variables" }));
+            return;
+        }
+
+        console.log("📤 Fetching HeyGen token from API...");
+        console.log("📤 Using API key:", HEYGEN_API_KEY ? `${HEYGEN_API_KEY.substring(0, 10)}...` : "NOT SET");
+        
+        // Fetch access token from HeyGen API using axios (already in dependencies)
+        // According to HeyGen docs: curl -X POST https://api.heygen.com/v1/streaming.create_token -H "x-api-key: <api-key>"
+        const axios = require("axios");
+        
+        axios.post("https://api.heygen.com/v1/streaming.create_token", {}, {
+            headers: {
+                "x-api-key": HEYGEN_API_KEY,
+                "Content-Type": "application/json"
+            }
+        })
+        .then(response => {
+            console.log(`📥 HeyGen API response status: ${response.status}`);
+            console.log(`📥 HeyGen API response data:`, JSON.stringify(response.data).substring(0, 200));
+            
+            const data = response.data;
+            
+            // HeyGen API returns token in data.data.token format based on actual response
+            // Try different possible response formats
+            const token = data.data?.token || data.token || data.access_token;
+            
+            if (!token) {
+                console.error("❌ Token not found in response:", JSON.stringify(data));
+                throw new Error("Token not found in HeyGen API response");
+            }
+            
+            console.log("✅ Token extracted successfully:", token.substring(0, 50) + "...");
+            
+            res.writeHead(200, { 
+                "Content-Type": "application/json",
+                "Access-Control-Allow-Origin": "*"
+            });
+            res.end(JSON.stringify({ token: token }));
+        })
+        .catch(error => {
+            console.error("❌ Error fetching HeyGen token:", error.message);
+            if (error.response) {
+                console.error("❌ Response status:", error.response.status);
+                console.error("❌ Response data:", JSON.stringify(error.response.data).substring(0, 200));
+            }
+            if (error.stack) {
+                console.error("❌ Error stack:", error.stack);
+            }
+            
+            const errorMessage = error.response?.data?.message || error.response?.data?.error || error.message || "Failed to fetch token from HeyGen API";
+            
+            res.writeHead(500, { 
+                "Content-Type": "application/json",
+                "Access-Control-Allow-Origin": "*"
+            });
+            res.end(JSON.stringify({ 
+                error: errorMessage,
+                details: process.env.NODE_ENV === "development" ? (error.response?.data || error.stack) : undefined
+            }));
+        });
+        return;
+    }
+
     let filePath = path.join(__dirname, "web", req.url === "/" ? "index.html" : req.url);
     const extname = String(path.extname(filePath)).toLowerCase();
     const mimeTypes = {
@@ -886,5 +961,5 @@ wss.on("connection", (ws) => {
     });
 });
 
-const PORT = 8000;
-server.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, () => console.log(`API Server running at http://localhost:${PORT}`));
