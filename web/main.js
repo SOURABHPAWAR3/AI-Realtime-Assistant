@@ -63,7 +63,7 @@ async function initializeAvatarSession() {
         // Get avatar name from URL parameter or use configured default
         // You can access with ?avatarName=YOUR_AVATAR_ID
         const urlParams = new URLSearchParams(window.location.search);
-        const avatarName = urlParams.get('avatarName') || 'Katya_CasualLook_public';
+        const avatarName = urlParams.get('avatarName') || 'Marianne_CasualLook_public';
         
         // Update the display
         const avatarIdDisplay = document.getElementById("currentAvatarId");
@@ -169,7 +169,7 @@ async function initializeAvatarSession() {
             if (voiceStatus) {
                 voiceStatus.textContent = "Listening...";
             }
-            updateStatus("Listening...", "listening");
+                updateStatus("Listening...", "listening");
         });
 
         avatar.on(StreamingEvents.USER_STOP, () => {

@@ -36,61 +36,77 @@ const server = http.createServer((req, res) => {
 
         console.log("📤 Fetching HeyGen token from API...");
         console.log("📤 Using API key:", HEYGEN_API_KEY ? `${HEYGEN_API_KEY.substring(0, 10)}...` : "NOT SET");
-        
-        // Fetch access token from HeyGen API using axios (already in dependencies)
-        // According to HeyGen docs: curl -X POST https://api.heygen.com/v1/streaming.create_token -H "x-api-key: <api-key>"
+
         const axios = require("axios");
-        
-        axios.post("https://api.heygen.com/v1/streaming.create_token", {}, {
-            headers: {
-                "x-api-key": HEYGEN_API_KEY,
-                "Content-Type": "application/json"
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+        (async () => {
+            const maxAttempts = 3;
+            const delays = [0, 500, 1500];
+            let lastError = null;
+
+            for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+                try {
+                    if (attempt > 1) {
+                        console.log(`🔄 Retry ${attempt}/${maxAttempts}...`);
+                    }
+                    const response = await axios.post("https://api.heygen.com/v1/streaming.create_token", {}, {
+                        headers: {
+                            "x-api-key": HEYGEN_API_KEY,
+                            "Content-Type": "application/json"
+                        },
+                        timeout: 8000
+                    });
+
+                    console.log(`📥 HeyGen API response status: ${response.status}`);
+                    console.log(`📥 HeyGen API response data:`, JSON.stringify(response.data).substring(0, 200));
+                    
+                    const data = response.data;
+                    const token = data.data?.token || data.token || data.access_token;
+                    
+                    if (!token) {
+                        throw new Error("Token not found in HeyGen API response");
+                    }
+                    
+                    console.log("✅ Token extracted successfully:", token.substring(0, 50) + "...");
+                    
+                    res.writeHead(200, { 
+                        "Content-Type": "application/json",
+                        "Access-Control-Allow-Origin": "*"
+                    });
+                    res.end(JSON.stringify({ token }));
+                    return;
+                } catch (error) {
+                    lastError = error;
+                    const isDns = error.code === 'ENOTFOUND' || (error.message && error.message.includes('ENOTFOUND'));
+                    const status = error.response?.status;
+                    const is5xx = status && status >= 500;
+                    const shouldRetry = (attempt < maxAttempts) && (isDns || is5xx);
+
+                    console.error(`❌ Error fetching HeyGen token (attempt ${attempt}/${maxAttempts}):`, error.message);
+                    if (error.response) {
+                        console.error("❌ Response status:", error.response.status);
+                        console.error("❌ Response data:", JSON.stringify(error.response.data).substring(0, 200));
+                    }
+                    if (!shouldRetry) break;
+                    await sleep(delays[attempt]);
+                }
             }
-        })
-        .then(response => {
-            console.log(`📥 HeyGen API response status: ${response.status}`);
-            console.log(`📥 HeyGen API response data:`, JSON.stringify(response.data).substring(0, 200));
-            
-            const data = response.data;
-            
-            // HeyGen API returns token in data.data.token format based on actual response
-            // Try different possible response formats
-            const token = data.data?.token || data.token || data.access_token;
-            
-            if (!token) {
-                console.error("❌ Token not found in response:", JSON.stringify(data));
-                throw new Error("Token not found in HeyGen API response");
-            }
-            
-            console.log("✅ Token extracted successfully:", token.substring(0, 50) + "...");
-            
-            res.writeHead(200, { 
-                "Content-Type": "application/json",
-                "Access-Control-Allow-Origin": "*"
-            });
-            res.end(JSON.stringify({ token: token }));
-        })
-        .catch(error => {
-            console.error("❌ Error fetching HeyGen token:", error.message);
-            if (error.response) {
-                console.error("❌ Response status:", error.response.status);
-                console.error("❌ Response data:", JSON.stringify(error.response.data).substring(0, 200));
-            }
-            if (error.stack) {
-                console.error("❌ Error stack:", error.stack);
-            }
-            
-            const errorMessage = error.response?.data?.message || error.response?.data?.error || error.message || "Failed to fetch token from HeyGen API";
-            
+
+            const errorMessage = lastError?.response?.data?.message
+                || lastError?.response?.data?.error
+                || lastError?.message
+                || "Failed to fetch token from HeyGen API";
+
             res.writeHead(500, { 
                 "Content-Type": "application/json",
                 "Access-Control-Allow-Origin": "*"
             });
             res.end(JSON.stringify({ 
                 error: errorMessage,
-                details: process.env.NODE_ENV === "development" ? (error.response?.data || error.stack) : undefined
+                details: process.env.NODE_ENV === "development" ? (lastError?.response?.data || lastError?.stack) : undefined
             }));
-        });
+        })();
         return;
     }
 

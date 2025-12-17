@@ -8,9 +8,9 @@ A real-time AI Avatar assistant that interacts like a human, supporting live voi
 - ✅ **Step 2**: RAG Pipeline (Chroma + OpenAI Embeddings)
 - ✅ **Step 3**: Real-Time Communication (WebSockets)
 - ✅ **Step 4**: Real-Time Speech-to-Text (STT)
-- ✅ **Step 5**: Real-Time Text-to-Speech (TTS) - **COMPLETED**
-- ⏳ **Step 6**: Video Avatar with Lip-Sync (D-ID Realtime) - *Pending*
-- ⏳ **Step 7**: Full-Duplex & Production Hardening - *Pending*
+- ✅ **Step 5**: Real-Time Text-to-Speech (TTS) 
+- ⏳ **Step 6**: Video Avatar with Lip-Sync (Heygen Realtime)
+- ⏳ **Step 7**: Full-Duplex & Production Hardening 
 
 ## 🚀 Features
 
